@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101412"><title>地心晶核 · UNDERCRYSTAL</title>
+<style>
+:root{color-scheme:dark;--ink:#e4e9d9;--muted:#929b89;--mint:#b8f2b1;--line:#b9caa42b;--gold:#e9c789}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101412;color:var(--ink);font-family:'Segoe UI','Microsoft YaHei',sans-serif}button{font:inherit;cursor:pointer;color:var(--ink)}button:focus-visible{outline:2px solid var(--mint);outline-offset:5px}canvas{display:block;width:100%;height:100%}.hidden{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:28px 34px;display:flex;flex-direction:column;justify-content:space-between;z-index:2}.topbar,.bottomrow{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.brand{font-size:10px;letter-spacing:4px;color:#bbc8ad}.brand strong{font-size:19px;letter-spacing:5px;display:block;margin:7px 0}.biome{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.dot{width:6px;height:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 12px var(--mint)}.clock{text-align:center;position:absolute;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums}.clock .label{font-size:9px;letter-spacing:4px;color:var(--muted)}#time{font-size:33px;font-weight:300;letter-spacing:4px;margin:5px 0}.clock small{font-size:10px;color:var(--muted)}.topright{text-align:right;font-size:11px;color:var(--muted)}#shield{font-size:19px;letter-spacing:5px;color:#c4efde;margin-bottom:7px}.pausebtn{pointer-events:auto;background:#172019b0;border:1px solid var(--line);padding:8px 12px;font-size:10px;letter-spacing:2px;margin-top:13px}.experience{position:fixed;top:0;left:0;right:0;height:3px;background:#91b18915}.experience i{display:block;height:100%;background:var(--mint);box-shadow:0 0 13px var(--mint);width:0;transition:width .15s}#level{color:var(--mint);font-size:11px;letter-spacing:2px}.loadout{display:flex;gap:6px;margin-top:10px}.slot{width:43px;height:43px;border:1px solid var(--line);background:#101a15c9;display:grid;place-items:center;font-size:20px;color:var(--mint);position:relative}.slot small{position:absolute;bottom:3px;right:4px;font-size:9px}.slot.empty{color:#64705e;font-size:15px;border-style:dashed}#effects{font-size:11px;color:#d0cbb8;line-height:1.9;margin-bottom:10px;max-width:390px}.guide{font-size:10px;color:#a4ad96;letter-spacing:1px;text-align:right;line-height:2}.key{border:1px solid var(--line);padding:2px 5px;border-radius:3px;color:#d0dac2}.status-tag{font-size:10px;color:var(--gold);margin-top:8px}#notice{position:fixed;left:50%;top:23%;transform:translateX(-50%);z-index:3;text-align:center;pointer-events:none;max-width:85%;transition:opacity .3s;letter-spacing:2px;font-size:14px;color:#f1e8cb;text-shadow:0 2px 8px #000}#bossbar{position:fixed;top:119px;left:50%;transform:translateX(-50%);width:min(420px,55vw);text-align:center;font-size:10px;letter-spacing:3px;color:#f4c3a3;z-index:2}#bossbar div{height:4px;margin-top:9px;background:#553f3a}#bossbar i{display:block;height:100%;background:#f0a784;width:100%}
+.overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#08100be8;backdrop-filter:blur(8px);padding:30px;overflow:auto}.sheet{width:min(880px,100%)}.eyebrow{font-size:10px;letter-spacing:5px;color:var(--mint);display:flex;align-items:center;gap:12px}.eyebrow:before{content:'';display:inline-block;width:28px;height:1px;background:var(--mint)}h1{font-family:'Songti SC','SimSun',serif;font-weight:400;font-size:clamp(48px,7vw,84px);letter-spacing:12px;margin:23px 0 14px;line-height:1.25}h1 em{font-style:normal;color:var(--mint)}.subtitle{font-size:13px;line-height:2;color:#a3ae99;max-width:430px;margin:0}.rule{height:1px;background:var(--line);margin:27px 0}.menu-grid{display:grid;grid-template-columns:1fr 280px;gap:70px;align-items:center}.specimen{position:relative;border:1px solid var(--line);padding:22px;background:linear-gradient(145deg,#293b232f,#111c1422);align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;min-height:310px;pointer-events:none}.specimen:before{content:'01 / CRYSTAL SPECIMEN';position:absolute;top:18px;left:20px;font-size:8px;letter-spacing:2px;color:var(--muted)}.specimen p{font-size:11px;line-height:1.8;margin:0;color:var(--muted)}.specimen b{display:block;color:var(--ink);font-size:13px;font-weight:400;margin-bottom:6px;letter-spacing:3px}.primary{border:1px solid #b8f2b171;background:var(--mint);color:#16261b;padding:15px 26px;letter-spacing:3px;font-size:13px;min-width:190px;transition:background .2s,transform .2s}.primary:hover{background:#d6ffd1;transform:translateY(-2px)}.secondary{border:1px solid var(--line);background:transparent;padding:12px 20px;font-size:12px;color:#b8c3ab}.secondary:hover{border-color:#b8f2b18c;color:var(--mint)}.menubottom{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:25px;font-size:10px;color:var(--muted)}#record{line-height:1.8;font-variant-numeric:tabular-nums}.instructions{font-size:11px;color:var(--muted);line-height:2.1;margin-top:20px}.instructions b{color:#d3deca;font-weight:400}.compact{max-width:540px;text-align:center}.compact .eyebrow{justify-content:center}h2{font-size:29px;letter-spacing:6px;font-weight:400;margin:19px 0 12px}.desc{font-size:12px;color:var(--muted);line-height:1.9}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:28px}.card{position:relative;text-align:left;padding:24px 22px 22px;min-height:245px;border:1px solid var(--line);background:linear-gradient(145deg,#283b295c,#141e16);color:var(--ink);transition:transform .15s,border-color .15s}.card:hover{transform:translateY(-7px);border-color:var(--mint)}.card .symbol{font-size:32px;color:var(--mint);height:61px;display:block}.card .type{font-size:9px;letter-spacing:3px;color:var(--muted)}.card h3{font-weight:400;letter-spacing:2px;font-size:19px;margin:13px 0 10px}.card p{font-size:12px;line-height:1.8;color:#acb7a0;margin:0}.card .rank{font-size:10px;margin-top:20px;color:var(--gold)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:28px 0}.stats div{border-top:1px solid var(--line);padding:16px 5px;font-size:10px;color:var(--muted)}.stats b{display:block;color:var(--ink);font-size:25px;font-weight:300;margin-bottom:8px;font-variant-numeric:tabular-nums}#buildsummary{font-size:11px;line-height:2;color:#b9c6ac}.option{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.option input{accent-color:var(--mint);width:16px;height:16px}.footer-note{font-size:9px;letter-spacing:2px;color:#75826e;margin-top:25px}.version{position:fixed;bottom:22px;right:28px;font-size:8px;letter-spacing:2px;color:#70816a;z-index:6;pointer-events:none}#menu{background:linear-gradient(90deg,#0b130ff5 0%,#0c140fe8 48%,#0b130f75 100%)}
+#menu{backdrop-filter:none;background:linear-gradient(90deg,#0b130ffb 0%,#0c140ff5 54%,#0b130f66 62%,#0b130f22 74%,#0b130f88 100%)}
+@media(max-width:800px){#hud{padding:22px 18px}.brand strong{font-size:15px}.menu-grid{grid-template-columns:1fr;gap:0}.specimen{display:none}.cards{gap:8px}.card{padding:16px 13px;min-height:230px}.card h3{font-size:16px}.guide{display:none}.overlay{padding:22px}.clock{top:25px}.clock #time{font-size:25px}.topright{font-size:9px}.brand{font-size:8px;letter-spacing:2px}h1{letter-spacing:7px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="world" aria-label="地下晶体生存游戏地图"></canvas>
+<div id="hud" class="hidden"><div class="experience"><i id="xpbar"></i></div><div class="topbar"><div><div class="brand">UNDERCRYSTAL<strong>地心晶核</strong></div><div class="biome"><span class="dot" id="biomedot"></span><span id="biomename">普通矿层</span></div></div><div class="clock"><div class="label" id="phaselabel">深入地心</div><div id="time">00:00</div><small id="objective">存活至 15:00 · 迎战地下巨虫</small></div><div class="topright"><div id="shield">◇ ◆</div><div id="shieldtext">晶体护盾 · 1 层</div><button class="pausebtn" id="pausebutton">Ⅱ 暂停 / ESC</button><div class="status-tag" id="kills">0 击杀</div></div></div><div class="bottomrow"><div><div id="effects"></div><div id="level">LV. 01 / 晶屑</div><div class="loadout" id="loadout"></div></div><div class="guide"><span class="key">W A S D</span> / <span class="key">↑ ← ↓ →</span> 移动<br>自动攻击 · 矿物需接触<br>◆ 硬物致命 · 留意红色预警</div></div></div>
+<div id="notice" style="opacity:0" role="status" aria-live="polite"></div><div id="bossbar" class="hidden">深渊钻行者 · 地下巨虫<div><i id="bosshp"></i></div></div>
+<section class="overlay" id="menu"><div class="sheet"><div class="menu-grid"><div><div class="eyebrow">A ROGUELIKE BENEATH THE SURFACE</div><h1>于幽暗处<br><em>生长。</em></h1><p class="subtitle">一枚脆弱的晶核，一片没有边界的地下世界。<br>吞纳碎片，重塑晶体，在万物苏醒前成为光。</p><div class="rule"></div><button class="primary" id="start">开始生长 ↗</button><div class="instructions"><b>WASD / 方向键</b> 移动 · 自动战斗 · 升级三选一<br>穿行软土，避开硬岩。特殊矿物需接触拾取。<br>护盾耗尽后，再受撞击即碎裂。<br>探索七类地下群落，存活十五分钟，迎战地下巨虫。</div></div><div class="specimen"><b>脆弱，亦有锋芒。</b><p>晶屑 → 晶簇 → 辉晶 → 星核<br>每一次进化，都由你选择。</p></div></div><div class="menubottom"><div id="record">尚无探险纪录</div><button class="secondary" id="menusettings">偏好设置</button></div><div class="footer-note">单局成长 · 无限地下 · 离线可玩</div></div></section>
+<section class="overlay hidden" id="upgrades"><div class="sheet"><div class="eyebrow">CRYSTAL EVOLUTION</div><h2>选择下一次生长</h2><div class="desc" id="upgradedesc">时间已暂停。你的选择将重塑晶体。</div><div class="cards" id="cards"></div><div class="footer-note">点击选择 · 或按 1 / 2 / 3</div></div></section>
+<section class="overlay hidden" id="pause"><div class="sheet compact"><div class="eyebrow">A MOMENT OF STILLNESS</div><h2>静候，再出发</h2><p class="desc">地下世界已暂停。护盾、矿物效果与生存计时均已冻结。</p><div class="actions"><button class="primary" id="resume">继续探索</button><button class="secondary" id="pausesettings">偏好设置</button><button class="secondary" id="abandon">结束本局</button></div></div></section>
+<section class="overlay hidden" id="results"><div class="sheet compact"><div class="eyebrow" id="resulttag">EXPEDITION ENDED</div><h2 id="resulttitle">晶体已碎裂</h2><p class="desc" id="resultcause"></p><div class="stats" id="resultstats"></div><div id="buildsummary"></div><div class="actions"><button class="primary hidden" id="endless">继续无尽 ↗</button><button class="secondary" id="restart">再次生长</button><button class="secondary" id="backmenu">返回主界面</button></div><div class="footer-note">本局成长归于尘土。下一次，重新绽放。</div></div></section>
+<section class="overlay hidden" id="settings"><div class="sheet compact"><div class="eyebrow">PREFERENCES</div><h2>偏好设置</h2><label class="option">屏幕震动<input type="checkbox" id="shakeoption"></label><label class="option">丰富粒子效果<input type="checkbox" id="particlesoption"></label><p class="desc">设置与最佳纪录仅保存在本机浏览器。<br>本作不保存进行中的探险。</p><div class="actions"><button class="primary" id="closesettings">返回</button></div></div></section><div class="version">UNDERCRYSTAL / 01</div>
+<script id="game-core">
+(() => {
+'use strict';
+const TAU=Math.PI*2,CHUNK=480;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function hash(x,y,s=0){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^(s|0);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;}
+function random(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+const BIOMES=[
+ {name:'普通矿层',sub:'沉眠的矿脉',color:'#9db78a',ground:'#25271e',rock:'#424735',enemy:'worm',metal:'magnet'},
+ {name:'地下沙漠',sub:'砂岩深处的回响',color:'#e0ba70',ground:'#3b3020',rock:'#7d6843',enemy:'ant',metal:'pierce'},
+ {name:'地下丛林',sub:'盘根交错，危机四伏',color:'#80c588',ground:'#1d3023',rock:'#3f6942',enemy:'mantis',metal:'toxin'},
+ {name:'发光蘑菇',sub:'于黑暗中呼吸的光',color:'#83cbd2',ground:'#192c32',rock:'#426377',enemy:'spore',metal:'magnet'},
+ {name:'蜘蛛巢',sub:'寂静蛛丝下的伏击',color:'#c4aac8',ground:'#2c2431',rock:'#65516b',enemy:'spider',metal:'conduct'},
+ {name:'花岗岩洞穴',sub:'坚岩之间的窄路',color:'#9eafd1',ground:'#252937',rock:'#535e79',enemy:'beetle',metal:'haste'},
+ {name:'大理石洞穴',sub:'苍白石柱的低语',color:'#d8d4ba',ground:'#33332e',rock:'#807e70',enemy:'charger',metal:'shield'}
+];
+const METALS={shield:{name:'钛矿',desc:'恢复一层护盾',color:'#c7eceb',kind:'instant'},magnet:{name:'磁铁矿',desc:'磁吸范围扩大 · 18秒',color:'#88d6e8',kind:'buff',duration:18},haste:{name:'赤铜矿',desc:'攻击速度提升 · 15秒',color:'#ffb383',kind:'buff',duration:15},conduct:{name:'银辉矿',desc:'攻击附加导电连锁',color:'#b8abff',kind:'trait',max:3},pierce:{name:'钨晶矿',desc:'晶刺穿透额外目标',color:'#f3d782',kind:'trait',max:3},toxin:{name:'翠毒矿',desc:'攻击附加持续毒性',color:'#a8db7a',kind:'trait',max:3}};
+const UPGRADES=[
+ {id:'dart',name:'晶刺投射',icon:'⟡',type:'自动武器',max:5,desc:'向最近的生物射出晶刺。强化增加伤害与射程。'},
+ {id:'orbit',name:'环绕晶刃',icon:'◈',type:'自动武器',max:5,desc:'晶刃环绕晶核，切割靠近的敌人。强化增加数量与伤害。'},
+ {id:'arc',name:'连锁电弧',icon:'ϟ',type:'自动武器',max:5,desc:'电弧跃向附近生物。强化增加连锁数量与伤害。'},
+ {id:'pulse',name:'周期冲击波',icon:'◎',type:'自动武器',max:5,desc:'周期释放环形冲击，伤害并推开附近生物。'},
+ {id:'damage',name:'锋锐晶面',icon:'⋀',type:'晶体强化',max:5,desc:'所有武器伤害 +20%。'},
+ {id:'rate',name:'共振频率',icon:'≋',type:'晶体强化',max:5,desc:'所有武器攻击速度 +12%。'},
+ {id:'count',name:'分形生长',icon:'⋔',type:'晶体强化',max:3,desc:'晶刺每次发射数量 +1，形成扇形弹幕。'},
+ {id:'range',name:'扩张晶格',icon:'⌖',type:'晶体强化',max:4,desc:'武器射程、晶刃轨道与冲击范围 +12%。'},
+ {id:'speed',name:'轻盈晶体',icon:'»',type:'晶体强化',max:4,desc:'移动速度 +8%。碰撞范围保持不变。'},
+ {id:'magnet',name:'引力晶核',icon:'⊹',type:'晶体强化',max:4,desc:'普通碎片吸附距离 +28。特殊矿物需接触拾取。'},
+ {id:'restore',name:'晶壳再生',icon:'◇',type:'生存补给',max:Infinity,desc:'恢复一层护盾，最多储存三层。'},
+ {id:'surge',name:'过载结晶',icon:'✧',type:'限时补给',max:Infinity,desc:'获得30秒攻速强化。护盾已满时也可选择。'},
+ {id:'magnetize',name:'引力涌动',icon:'⊹',type:'限时补给',max:Infinity,desc:'获得30秒磁吸强化，快速收集普通碎片。'},
+ {id:'ward',name:'无瑕晶格',icon:'◌',type:'限时补给',max:Infinity,desc:'获得5秒无敌，为极限生存争取喘息。'}
+];
+const LIMITS={enemies:110,projectiles:210,particles:300,drops:500};
+const ANIMALS={
+ worm:{name:'游荡蠕虫',speed:61,hp:25,r:15,after:0},rat:{name:'岩穴鼠',speed:96,hp:19,r:11,after:0},mole:{name:'掘地鼹鼠',speed:53,hp:35,r:15,after:60},
+ ant:{name:'穴居蚁',speed:82,hp:25,r:12,after:0},scorpion:{name:'砂岩蝎',speed:66,hp:34,r:15,after:50},centipede:{name:'地穴蜈蚣',speed:79,hp:33,r:14,after:90},
+ mantis:{name:'丛林猎虫',speed:94,hp:27,r:13,after:0},frog:{name:'苔池青蛙',speed:57,hp:32,r:15,after:0},cricket:{name:'洞穴蟋蟀',speed:88,hp:20,r:11,after:30},
+ spore:{name:'孢子浮游体',speed:55,hp:18,r:13,after:0},firefly:{name:'荧光萤虫',speed:72,hp:17,r:10,after:30},bat:{name:'洞穴蝙蝠',speed:108,hp:22,r:12,after:90},
+ spider:{name:'守巢蜘蛛',speed:100,hp:30,r:13,after:0},beetle:{name:'花岗岩甲虫',speed:47,hp:43,r:14,after:0},charger:{name:'大理石冲锋兽',speed:61,hp:36,r:15,after:0},
+ snail:{name:'晶壳蜗牛',speed:36,hp:58,r:15,after:60}
+};
+const ANIMAL_POOLS=[['worm','rat','mole','centipede'],['ant','scorpion','centipede','rat'],['mantis','frog','cricket','snail'],['spore','firefly','bat','snail'],['spider','centipede','bat','rat'],['beetle','mole','centipede','snail'],['charger','bat','rat','cricket']];
+const GUARDIAN_NAMES={spider:'织巢蛛后',frog:'苔池蛙王',scorpion:'沙穴蝎王',spore:'荧孢菌主',beetle:'岩甲巨虫',charger:'苍白角兽'};
+class World{
+ constructor(seed){this.seed=seed;this.cache=new Map();}
+ baseBiome(x,y){
+  if(Math.hypot(x,y)<690)return 0;
+  const gx=Math.floor(x/1450),gy=Math.floor(y/1450);let best=Infinity,type=0;
+  for(let j=gy-1;j<=gy+1;j++)for(let i=gx-1;i<=gx+1;i++){
+   const r=random(hash(i,j,this.seed)),sx=(i+.2+r()*.6)*1450,sy=(j+.2+r()*.6)*1450,d=(sx-x)**2+(sy-y)**2;
+   if(d<best){best=d;type=[0,1,2,3,5,6][Math.floor(r()*6)];}
+  }return type;
+ }
+ biomeAt(x,y){const cx=Math.floor(x/CHUNK),cy=Math.floor(y/CHUNK);return Math.hypot(x,y)>800&&hash(cx,cy,this.seed+91)%13===0?4:this.baseBiome(x,y);}
+ chunkAt(x,y){return this.chunk(Math.floor(x/CHUNK),Math.floor(y/CHUNK));}
+ chunk(cx,cy){
+  const key=cx+','+cy;if(this.cache.has(key))return this.cache.get(key);
+  const r=random(hash(cx,cy,this.seed)),ox=cx*CHUNK,oy=cy*CHUNK,b=this.biomeAt(ox+240,oy+240),c={cx,cy,key,biome:b,obstacles:[],zones:[],pickups:[],decor:[]};
+  const safe=(x,y,rad)=>Math.hypot(x,y)>240+rad;
+  for(let i=0;i<(b===5?19:b===6?7:12);i++){
+   let x=ox+35+r()*410,y=oy+35+r()*410,rad=16+r()*(b===5?25:19);
+   if(b===1){x=ox+70+(i%2)*330+Math.sin(i*1.8)*30;y=oy+35+Math.floor(i/2)*78;rad=23+r()*14;}
+   if(!safe(x,y,rad)||Math.abs(x-ox-240)<rad+35||Math.abs(y-oy-240)<rad+35)continue;
+   c.obstacles.push({id:key+':o'+i,x,y,r:rad,kind:b===2?'thorn':b===6?'pillar':'rock',biome:b,angle:r()*TAU});
+  }
+  if([1,2,3,4].includes(b))for(let i=0;i<3;i++){const x=ox+60+r()*360,y=oy+60+r()*360,rad=34+r()*27;if(safe(x,y,rad))c.zones.push({x,y,r:rad,kind:b===1?'trap':b===2?'water':b===3?'spores':'web',phase:r()*7,biome:b});}
+  const free=(x,y)=>c.obstacles.every(o=>Math.hypot(x-o.x,y-o.y)>o.r+24)&&c.zones.every(z=>Math.hypot(x-z.x,y-z.y)>z.r+10);
+  for(let i=0;i<28;i++){
+   const x=ox+22+r()*436,y=oy+22+r()*436;if(!free(x,y))continue;let metal=null,unlock=1;
+   if(i%8===0&&safe(x,y,10)){const types=['shield','magnet','haste',BIOMES[b].metal,'conduct','pierce','toxin'];metal=types[Math.floor(r()*types.length)];unlock=METALS[metal].kind==='trait'?3:1;}
+   c.pickups.push({id:key+':p'+i,x,y,r:metal?9:4,metal,value:1,unlock,phase:r()*TAU});
+  }
+  if(cx===0&&cy===0)for(let i=0;i<14;i++){const a=i*2.4,rad=48+(i%5)*21;c.pickups.push({id:'spawn'+i,x:Math.cos(a)*rad,y:Math.sin(a)*rad,r:4,value:1,unlock:1,phase:i});}
+  for(let i=0;i<46;i++)c.decor.push({x:ox+r()*CHUNK,y:oy+r()*CHUNK,r:1+r()*5,a:r()*TAU,t:r()});
+  // One lair per special chunk. The central crossroads is always clear of rock.
+  if(b&&Math.hypot(ox+240,oy+240)>800){
+   const kinds={1:'scorpion',2:'frog',3:'spore',4:'spider',5:'beetle',6:'charger'};
+   let site=c.zones.find(z=>c.obstacles.every(o=>dist(o,z)>o.r+40));
+   if(!site&&b<5){site={x:ox+240,y:oy+240,r:57,kind:b===1?'trap':b===2?'water':b===3?'spores':'web',phase:r()*7,biome:b};c.zones.push(site);}
+   site=site||{x:ox+240,y:oy+240};c.lair={id:key+':lair',x:site.x,y:site.y,kind:kinds[b],biome:b};
+  }
+  this.cache.set(key,c);return c;
+ }
+ prune(cx,cy){for(const [key,c]of this.cache)if(Math.abs(c.cx-cx)>3||Math.abs(c.cy-cy)>3)this.cache.delete(key);}
+}
+class Game{
+ constructor(seed=Date.now()>>>0){
+  this.seed=seed;this.rng=random(seed^0x4f573);this.world=new World(seed);this.mode='menu';this.time=0;this.kills=0;this.pendingLevels=0;this.choices=[];this.consumed=new Set();this.defeatedLairs=new Set();this.enemies=[];this.projectiles=[];this.particles=[];this.effects=[];this.drops=[];this.pickups=[];this.chunks=[];this.obstacles=[];this.zones=[];this.events=[];this.spawnTimer=1.5;this.boss=null;this.bossStarted=false;this.endless=false;this.won=false;this.arena=null;this.deathCause='';this.lastChunk='';this.dropSerial=0;this.enemySerial=0;this.trailTimer=0;
+  this.player={x:0,y:0,r:12,speed:205,shields:1,invuln:1.6,level:1,xp:0,nextXP:140,upgrades:{dart:1},metals:{conduct:0,pierce:0,toxin:0},buffs:{magnet:0,haste:0},cooldowns:{dart:.2,arc:1,pulse:1,orbit:0}};this.loadArea();
+ }
+ start(){this.mode='playing';this.emit('深入矿层。收集发光碎片，避开硬质岩石。');}
+ emit(text){this.events.push(text);if(this.events.length>8)this.events.shift();}
+ rank(id){return this.player.upgrades[id]||0;}
+ targetable(e){return e.hp>0&&e.state!=='appear'&&!(e.kind==='boss'&&['burrow','emerge'].includes(e.state));}
+ animalSpeedFactor(){return 1+Math.min(1.2,this.time/1500);}
+ chargeProfile(e){
+  const base=e.kind==='boss'?410:e.kind==='spider'&&e.guardian?235:e.kind==='charger'?330:e.guardian?225:190;
+  const duration=e.kind==='boss'?1.5:e.kind==='spider'&&e.guardian?.55:.75;
+  // Include windup, acceleration during the attack and one maximum simulation step.
+  const futureFactor=1+Math.min(1.2,(this.time+Math.max(0,e.timer||0)+duration+.1)/1500);
+  return {speed:base*this.animalSpeedFactor(),duration,distance:base*futureFactor*(duration+.1)};
+ }
+ freePoint(x,y,clearance,radius=160){
+  const free=q=>this.obstacles.every(o=>dist(o,q)>=o.r+clearance);
+  if(free({x,y}))return {x,y};
+  for(let r=16;r<=radius;r+=16)for(let i=0;i<16;i++){const a=i*TAU/16,q={x:x+Math.cos(a)*r,y:y+Math.sin(a)*r};if(free(q))return q;}
+  return null;
+ }
+ chooseAnimal(biome){const pool=ANIMAL_POOLS[biome].filter(k=>ANIMALS[k].after<=this.time||this.player.level>=5);return pool[Math.floor(this.rng()*pool.length)];}
+ makeEnemy(kind,x,y,biome,guardian=false){
+  const c=ANIMALS[kind],elite=!guardian&&this.player.level>=7&&this.rng()<.1;
+  const hp=c.hp*(guardian?12*(1+this.time/1200+this.player.level*.035):(1+this.time/370)*(elite?2.6:1));
+  return {id:++this.enemySerial,x,y,kind,biome,name:guardian?GUARDIAN_NAMES[kind]:c.name,guardian,elite,r:guardian?(kind==='frog'?35:32):c.r*(elite?1.4:1),hp,maxHP:hp,baseSpeed:c.speed*(guardian?.82:1),speed:c.speed,phase:this.rng()*TAU,state:guardian?'appear':'walk',timer:guardian?1.5:1.5+this.rng()*3,flash:0,poison:0};
+ }
+ spawnGuardians(){
+  if(this.boss)return;
+  const active=this.enemies.filter(e=>e.guardian);let slots=2-active.length;
+  if(slots<=0)return;
+  const lairs=this.chunks.map(c=>c.lair).filter(l=>l&&!this.defeatedLairs.has(l.id)&&!active.some(e=>e.lairId===l.id)&&dist(l,this.player)<340&&(!this.arena||dist(l,this.arena)>this.arena.r+65)).sort((a,b)=>dist(a,this.player)-dist(b,this.player));
+  for(const l of lairs){if(slots--<=0||this.enemies.length>=LIMITS.enemies)break;const e=this.makeEnemy(l.kind,l.x,l.y,l.biome,true);e.lairId=l.id;e.homeX=l.x;e.homeY=l.y;this.enemies.push(e);this.emit(e.name+'正在苏醒 · 环境小首领');}
+ }
+ animalMotion(e,dt){
+  const factor=this.animalSpeedFactor(),home={x:e.homeX,y:e.homeY};
+  const target=e.guardian&&dist(this.player,home)>530?home:this.player;
+  const a=Math.atan2(target.y-e.y,target.x-e.x);let speed=(e.baseSpeed??e.speed)*factor,angle=a;e.timer-=dt;
+  if(e.state==='appear'){if(e.timer<=0){e.state='walk';e.timer=1.2;}return {speed:0,angle,harmless:true};}
+  if(e.kind==='frog'||e.kind==='cricket'){
+   if(e.state==='walk'&&e.timer<=0){
+    const d=Math.min(dist(e,target),e.guardian?255:155);
+    const land=this.freePoint(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,e.r+8,112)||this.freePoint(e.x,e.y,e.r+8,112);
+    if(!land){e.timer=.8;return {speed:0,angle,harmless:true};}
+    e.state='leapwarn';e.timer=e.guardian?1:.6;
+    e.landX=land.x;e.landY=land.y;
+   }
+   if(e.state==='leapwarn'){speed=0;if(e.timer<=0){e.state='leap';e.leapDuration=.72/factor;e.timer=e.leapDuration;e.fromX=e.x;e.fromY=e.y;}}
+   if(e.state==='leap'){
+    const f=clamp(1-e.timer/e.leapDuration,0,1);e.x=e.fromX+(e.landX-e.fromX)*f;e.y=e.fromY+(e.landY-e.fromY)*f;
+    if(e.timer<=0){e.x=e.landX;e.y=e.landY;e.state='walk';e.timer=e.guardian?1.5:1;this.effects.push({kind:'landing',x:e.x,y:e.y,r:e.r+12,life:.4,max:.4});if(dist(e,this.player)<e.r+this.player.r+8)this.hurt(e.name||this.enemyName(e.kind));}
+    return {handled:true};
+   }
+   return {speed:speed*.32,angle,harmless:e.state==='leapwarn'};
+  }
+  if(e.guardian&&e.kind==='spider'){
+   if(e.state==='walk'&&e.timer<=0){e.state='webwarn';e.timer=1;e.chargeAngle=a;e.markX=target.x;e.markY=target.y;}
+   if(e.state==='webwarn'){speed=0;if(e.timer<=0){this.effects.push({kind:'webpatch',x:e.markX,y:e.markY,r:62,life:6,max:6});e.state='charge';e.timer=this.chargeProfile(e).duration;}}
+   else if(e.state==='charge'){speed=this.chargeProfile(e).speed;angle=e.chargeAngle;if(e.timer<=0){e.state='walk';e.timer=3.7;}}
+  }else if(e.guardian&&e.kind==='spore'){
+   if(e.state==='walk'&&e.timer<=0){e.state='sporewarn';e.timer=1.2;e.markX=target.x;e.markY=target.y;}
+   if(e.state==='sporewarn'){speed=0;if(e.timer<=0){this.effects.push({kind:'sporecloud',x:e.markX,y:e.markY,r:66,life:4,max:4});e.state='walk';e.timer=3.8;}}
+   else angle+=Math.sin(this.time+e.phase)*.8;
+  }else if(e.kind==='charger'||e.kind==='mole'||e.kind==='scorpion'||(e.guardian&&e.kind==='beetle')){
+   if(e.state==='walk'&&e.timer<=0){e.state='warn';e.timer=e.guardian?1.1:.8;e.chargeAngle=a;}
+   if(e.state==='warn'){speed=0;if(e.timer<=0){e.state='charge';e.timer=this.chargeProfile(e).duration;}}
+   else if(e.state==='charge'){speed=this.chargeProfile(e).speed;angle=e.chargeAngle;if(e.timer<=0){e.state='walk';e.timer=e.guardian?3.8:3.1;}}
+  }else if(e.kind==='worm'||e.kind==='centipede')angle+=Math.sin(this.time*2+e.phase)*.5;
+  else if(e.kind==='bat')angle+=Math.sin(this.time*5+e.phase)*.75;
+  else if(e.kind==='spore'||e.kind==='firefly')angle+=Math.sin(this.time+e.phase)*(dist(e,target)<140?1.4:.6);
+  return {speed,angle};
+ }
+ damage(){return 1+this.rank('damage')*.2;}
+ range(){return 1+this.rank('range')*.12;}
+ attackRate(){return (1+this.rank('rate')*.12)*(this.player.buffs.haste>0?1.65:1);}
+ loadArea(){
+  const p=this.player,cx=Math.floor(p.x/CHUNK),cy=Math.floor(p.y/CHUNK);this.chunks=[];
+  for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)this.chunks.push(this.world.chunk(x,y));
+  this.obstacles=this.chunks.flatMap(c=>c.obstacles).filter(o=>!this.arena||dist(o,this.arena)>this.arena.r+o.r);this.zones=this.chunks.flatMap(c=>c.zones).filter(o=>!this.arena||dist(o,this.arena)>this.arena.r+o.r);this.pickups=this.chunks.flatMap(c=>c.pickups);this.world.prune(cx,cy);this.lastChunk=cx+','+cy;
+ }
+ pause(){if(this.mode==='playing')this.mode='paused';}
+ resume(){if(this.mode==='paused')this.mode='playing';}
+ gainXP(n){const p=this.player;p.xp+=n;while(p.xp>=p.nextXP){p.xp-=p.nextXP;p.level++;p.nextXP=Math.floor(14+(p.level-1)*5.5)*10;this.pendingLevels++;}if(this.pendingLevels>0&&this.mode==='playing')this.openUpgrade();}
+ openUpgrade(){
+  this.mode='upgrade';let pool=UPGRADES.filter(u=>Number.isFinite(u.max)&&this.rank(u.id)<u.max);
+  if(this.player.shields<3)pool.push(UPGRADES.find(u=>u.id==='restore'));
+  for(const id of ['surge','magnetize','ward'])if(pool.length<3)pool.push(UPGRADES.find(u=>u.id===id));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(this.rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}this.choices=pool.slice(0,3);
+ }
+ chooseUpgrade(id){
+  if(this.mode!=='upgrade'||!this.choices.some(u=>u.id===id))return;const p=this.player;
+  if(id==='restore')p.shields=Math.min(3,p.shields+1);else if(id==='surge')p.buffs.haste=Math.max(30,p.buffs.haste);else if(id==='magnetize')p.buffs.magnet=Math.max(30,p.buffs.magnet);else if(id==='ward')p.invuln=Math.max(5,p.invuln);else p.upgrades[id]=this.rank(id)+1;
+  this.pendingLevels--;this.emit('进化 · '+UPGRADES.find(u=>u.id===id).name);if(this.pendingLevels>0)this.openUpgrade();else{this.mode='playing';this.choices=[];p.invuln=Math.max(p.invuln,.8);}
+ }
+ collectMetal(id){
+  const m=METALS[id],p=this.player;if(!m)return;
+  if(m.kind==='instant'){if(p.shields<3)p.shields++;else this.gainXP(6);}else if(m.kind==='buff')p.buffs[id]=Math.max(p.buffs[id],m.duration);else if(p.metals[id]<m.max)p.metals[id]++;else{this.emit(m.name+'已满级 · 转化为经验');this.gainXP(9);return;}
+  this.emit(m.name+' · '+m.desc);this.burst(p.x,p.y,m.color,14);
+ }
+ hurt(cause){
+  const p=this.player;if(p.invuln>0||this.mode!=='playing')return;
+  if(p.shields>0){p.shields--;p.invuln=2;this.burst(p.x,p.y,'#d0fcff',32);this.emit('护盾破裂 · '+(p.shields?'剩余 '+p.shields+' 层':'下一次撞击将致命'));this.hitFlash=1;}
+  else{this.deathCause=cause;this.won=false;this.mode='result';this.burst(p.x,p.y,'#c2f5ba',65);}
+ }
+ move(dt,x=0,y=0){
+  const p=this.player,len=Math.hypot(x,y);if(!len)return;let slow=1;
+  for(const z of this.zones)if((z.kind==='water'||z.kind==='web')&&dist(z,p)<z.r+p.r)slow=Math.min(slow,z.kind==='water'?.64:.48);
+  for(const e of this.effects)if(e.kind==='webpatch'&&dist(e,p)<e.r+p.r)slow=Math.min(slow,.48);
+  const speed=p.speed*(1+this.rank('speed')*.08)*slow,n=Math.max(1,Math.ceil(speed*dt/5)),dx=x/len*speed*dt/n,dy=y/len*speed*dt/n;
+  const blocked=(nx,ny)=>this.obstacles.find(o=>Math.hypot(o.x-nx,o.y-ny)<o.r+p.r);
+  for(let i=0;i<n;i++){const nx=p.x+dx,ny=p.y+dy,o=blocked(nx,ny);if(o){this.hurt(o.kind==='thorn'?'丛林荆棘':'硬质矿石');if(!blocked(nx,p.y))p.x=nx;else if(!blocked(p.x,ny))p.y=ny;}else{p.x=nx;p.y=ny;}if(this.mode!=='playing')break;}
+ }
+ burst(x,y,color,n){for(let i=0;i<n&&this.particles.length<LIMITS.particles;i++){const a=this.rng()*TAU,v=20+this.rng()*120;this.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.3+this.rng()*.6,color,r:1+this.rng()*2});}}
+ nearest(x,y,max){let best=null,bd=max;for(const e of this.enemies){if(!this.targetable(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){best=e;bd=d;}}if(this.boss&&this.targetable(this.boss)&&dist(this.boss,{x,y})<bd)best=this.boss;return best;}
+ hit(e,damage,secondary=false){
+  if(!this.targetable(e))return;const p=this.player;e.hp-=damage;e.flash=.12;
+  if(!secondary&&p.metals.toxin){e.poison=Math.max(e.poison||0,3);e.poisonPower=p.metals.toxin*3*this.damage();}
+  if(!secondary&&p.metals.conduct&&this.rng()<.3){const t=this.enemies.find(o=>o!==e&&o.hp>0&&dist(e,o)<150);if(t){this.effects.push({kind:'arc',x:e.x,y:e.y,tx:t.x,ty:t.y,life:.18,max:.18});this.hit(t,damage*.25*p.metals.conduct,true);}}
+ }
+ spawnEnemy(){
+  if(this.enemies.length>=LIMITS.enemies)return;const p=this.player;let pos=null,biome=0;
+  for(let i=0;i<12;i++){const a=this.rng()*TAU,r=620+this.rng()*130,q={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r},c=this.world.chunkAt(q.x,q.y);if(c.obstacles.every(o=>dist(q,o)>o.r+22)){pos=q;biome=c.biome;break;}}if(!pos)return;
+  this.enemies.push(this.makeEnemy(this.chooseAnimal(biome),pos.x,pos.y,biome));
+ }
+ startBoss(){this.bossStarted=true;const p=this.player;this.arena={x:p.x,y:p.y,r:510};this.loadArea();this.boss={id:'boss',kind:'boss',x:p.x+320,y:p.y-200,r:43,hp:12000+p.level*650,maxHP:12000+p.level*650,state:'emerge',timer:2.8,flash:0,poison:0,angle:0,trail:[],phase:0};this.emit('地下巨虫正在苏醒 · 避开红色钻出预警');this.burst(p.x,p.y,'#e0bf87',30);}
+ updateBoss(dt){
+  const b=this.boss,p=this.player;if(!b)return;if(b.hp<=0){this.kills++;this.won=true;this.mode='result';this.burst(b.x,b.y,'#e9ca8c',80);return;}
+  b.flash=Math.max(0,b.flash-dt);if(b.poison>0){b.poison-=dt;b.hp-=b.poisonPower*dt;}b.timer-=dt;b.phase+=dt;
+  if(b.state==='emerge'&&b.timer<=0){b.state='hunt';b.timer=3.5;}
+  else if(b.state==='hunt'){const a=Math.atan2(p.y-b.y,p.x-b.x);b.x+=Math.cos(a)*69*this.animalSpeedFactor()*dt;b.y+=Math.sin(a)*69*this.animalSpeedFactor()*dt;if(b.timer<=0){b.state='warn';b.timer=1.4;b.angle=a;}}
+  else if(b.state==='warn'&&b.timer<=0){b.state='charge';b.timer=this.chargeProfile(b).duration;}
+  else if(b.state==='charge'){const v=this.chargeProfile(b).speed,n=Math.ceil(v*dt/8);for(let i=0;i<n;i++){b.x+=Math.cos(b.angle)*v*dt/n;b.y+=Math.sin(b.angle)*v*dt/n;if(dist(b,p)<b.r+p.r)this.hurt('地下巨虫的冲锋');}if(b.timer<=0){b.state='burrow';b.timer=1.8;this.effects.push({kind:'fissure',x:b.x,y:b.y,r:58,life:3,max:3});}}
+  else if(b.state==='burrow'&&b.timer<=0){const a=this.rng()*TAU;b.x=p.x+Math.cos(a)*190;b.y=p.y+Math.sin(a)*190;b.state='emerge';b.timer=2.2;}
+  if(!['burrow','emerge'].includes(b.state)&&dist(b,p)<b.r+p.r)this.hurt('地下巨虫');if(b.state!=='burrow'){b.trail.unshift({x:b.x,y:b.y});if(b.trail.length>40)b.trail.pop();}
+ }
+ continueEndless(){if(this.mode==='result'&&this.won){this.boss=null;this.endless=true;this.mode='playing';this.player.invuln=3;this.loadArea();this.emit('无尽矿层 · 地下生命将持续苏醒');}}
+ finish(cause){this.deathCause=cause;this.won=false;this.mode='result';}
+ enemyName(kind){return ANIMALS[kind]?.name||'地下生物';}
+ step(dt,input={}){
+  if(this.mode!=='playing')return;dt=clamp(dt,0,.1);const p=this.player;this.time+=dt;p.invuln=Math.max(0,p.invuln-dt);for(const id of Object.keys(p.buffs))p.buffs[id]=Math.max(0,p.buffs[id]-dt);this.hitFlash=Math.max(0,(this.hitFlash||0)-dt*2);
+  this.move(dt,input.x||0,input.y||0);if(this.mode!=='playing')return;const ck=Math.floor(p.x/CHUNK)+','+Math.floor(p.y/CHUNK);if(ck!==this.lastChunk)this.loadArea();
+  this.trailTimer-=dt;if((input.x||input.y)&&this.trailTimer<=0){this.trailTimer=.07;this.burst(p.x,p.y,BIOMES[this.world.biomeAt(p.x,p.y)].color,2);}
+  if(!this.bossStarted&&this.time>=900)this.startBoss();if(!this.boss){this.spawnGuardians();this.spawnTimer-=dt;if(this.spawnTimer<=0){for(let i=0;i<Math.min(6,1+Math.floor(this.time/160));i++)this.spawnEnemy();this.spawnTimer=Math.max(.28,1.55-this.time/950);}}
+  for(const z of this.zones){if(dist(z,p)>z.r+p.r)continue;const ph=(this.time+z.phase)%(z.kind==='trap'?5:7);if(z.kind==='trap'&&ph>3.8)this.hurt('沙漠地刺陷阱');if(z.kind==='spores'&&ph>5.6)this.hurt('蘑菇孢子爆发');}
+  const targets=this.enemies;
+  for(const e of targets){
+   if(e.hp<=0)continue;e.flash=Math.max(0,e.flash-dt);if(e.poison>0){e.poison-=dt;e.hp-=e.poisonPower*dt;}if(e.hp<=0)continue;const motion=this.animalMotion(e,dt);if(motion.handled)continue;const {speed,angle,harmless}=motion;
+
+   const n=Math.max(1,Math.ceil(speed*dt/9));for(let i=0;i<n;i++){const nx=e.x+Math.cos(angle)*speed*dt/n,ny=e.y+Math.sin(angle)*speed*dt/n,rock=this.obstacles.find(o=>Math.hypot(o.x-nx,o.y-ny)<o.r+e.r*.7);if(!rock){e.x=nx;e.y=ny;}else{const t=Math.atan2(e.y-rock.y,e.x-rock.x)+Math.PI/2;e.x+=Math.cos(t)*speed*dt/n*.7;e.y+=Math.sin(t)*speed*dt/n*.7;}if(!harmless&&dist(e,p)<e.r+p.r)this.hurt(e.guardian?e.name:e.elite?'精英'+this.enemyName(e.kind):this.enemyName(e.kind));}
+  }
+  this.updateBoss(dt);if(this.mode!=='playing')return;for(const id of Object.keys(p.cooldowns))p.cooldowns[id]-=dt;
+  const range=this.range(),attack=this.attackRate(),damage=this.damage(),rd=this.rank('dart');
+  if(rd&&p.cooldowns.dart<=0){const e=this.nearest(p.x,p.y,(360+rd*28)*range);if(e){const a=Math.atan2(e.y-p.y,e.x-p.x),count=1+this.rank('count');for(let i=0;i<count&&this.projectiles.length<LIMITS.projectiles;i++){const angle=a+(i-(count-1)/2)*.13;this.projectiles.push({x:p.x,y:p.y,vx:Math.cos(angle)*510,vy:Math.sin(angle)*510,r:4,life:1.25*range,damage:(15+rd*7)*damage,pierce:p.metals.pierce,hit:new Set()});}p.cooldowns.dart=Math.max(.13,.68-rd*.04)/attack;}}
+  const ra=this.rank('arc');if(ra&&p.cooldowns.arc<=0){let source=p;const visited=new Set();for(let i=0;i<ra+1;i++){let target=null,bd=(i?180:330)*range;for(const e of [...targets,...(this.boss?[this.boss]:[])]){const d=dist(e,source);if(this.targetable(e)&&!visited.has(e.id)&&d<bd){target=e;bd=d;}}if(!target)break;this.effects.push({kind:'arc',x:source.x,y:source.y,tx:target.x,ty:target.y,life:.22,max:.22});this.hit(target,(18+ra*10)*damage);visited.add(target.id);source=target;}p.cooldowns.arc=1.7/attack;}
+  const rp=this.rank('pulse');if(rp&&p.cooldowns.pulse<=0){const radius=(110+rp*15)*range;this.effects.push({kind:'pulse',x:p.x,y:p.y,r:radius,life:.5,max:.5});for(const e of [...targets,...(this.boss?[this.boss]:[])])if(this.targetable(e)&&dist(e,p)<radius+e.r){this.hit(e,(22+rp*12)*damage);if(e.kind!=='boss'){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*30;e.y+=Math.sin(a)*30;}}p.cooldowns.pulse=2.6/attack;}
+  const ro=this.rank('orbit');if(ro&&p.cooldowns.orbit<=0){for(let i=0;i<ro+1;i++){const a=this.time*2.5+i*TAU/(ro+1),q={x:p.x+Math.cos(a)*66*range,y:p.y+Math.sin(a)*66*range};for(const e of [...targets,...(this.boss?[this.boss]:[])])if(this.targetable(e)&&dist(e,q)<e.r+14)this.hit(e,(9+ro*5)*damage);}p.cooldowns.orbit=.25/attack;}
+  for(const q of this.projectiles){q.life-=dt;const n=Math.max(1,Math.ceil(510*dt/12));for(let i=0;i<n&&q.life>0;i++){q.x+=q.vx*dt/n;q.y+=q.vy*dt/n;for(const e of [...targets,...(this.boss?[this.boss]:[])])if(this.targetable(e)&&!q.hit.has(e.id)&&dist(e,q)<e.r+q.r){this.hit(e,q.damage);q.hit.add(e.id);this.burst(q.x,q.y,'#c9f4bf',3);if(q.pierce--<=0){q.life=0;break;}}}}this.projectiles=this.projectiles.filter(q=>q.life>0);
+  for(const e of targets)if(e.hp<=0&&!e.dead){e.dead=true;if(e.lairId){this.defeatedLairs.add(e.lairId);this.emit(e.name+'已击败 · 拾取战利品');}this.kills++;this.burst(e.x,e.y,BIOMES[e.biome].color,e.guardian?35:e.elite?18:7);if(e.guardian&&this.drops.length>LIMITS.drops-2)this.drops.splice(0,this.drops.length-(LIMITS.drops-2));if(this.drops.length<LIMITS.drops-1){this.drops.push({id:'d'+this.dropSerial++,x:e.x,y:e.y,r:e.guardian?9:e.elite?7:4,value:e.guardian?45:e.elite?9:2,phase:0,unlock:1});if(e.elite||e.guardian){const q=this.freePoint(e.x+12,e.y+8,p.r+17)||this.freePoint(e.homeX??p.x,e.homeY??p.y,p.r+17)||{x:p.x,y:p.y};this.drops.push({id:'d'+this.dropSerial++,x:q.x,y:q.y,r:9,metal:BIOMES[e.biome].metal,unlock:1,phase:0});}}}
+  this.enemies=targets.filter(e=>!e.dead&&dist(e,p)<1600);const pull=46+this.rank('magnet')*28+(p.buffs.magnet>0?185:0);
+  for(const item of [...this.pickups,...this.drops]){if(this.consumed.has(item.id)||item.unlock>p.level)continue;const d=dist(item,p);if(item.metal?d<=p.r+item.r:d<pull){if(d<=(item.metal?p.r+item.r:p.r+item.r+6)){this.consumed.add(item.id);if(item.metal)this.collectMetal(item.metal);else this.gainXP(item.value);if(this.mode!=='playing')break;}else if(!item.metal){const amount=Math.min(d,dt*(120+280*(1-d/pull)));item.x+=(p.x-item.x)/d*amount;item.y+=(p.y-item.y)/d*amount;}}}
+  this.drops=this.drops.filter(q=>{if(this.consumed.has(q.id)){this.consumed.delete(q.id);return false;}return dist(q,p)<1600;});
+  for(const e of this.effects){e.life-=dt;if(e.kind==='fissure'&&e.life<e.max-.3&&dist(e,p)<e.r+p.r)this.hurt('巨虫留下的地裂');if(e.kind==='sporecloud'&&e.life<e.max-.3&&dist(e,p)<e.r+p.r)this.hurt('菌主的孢子云');}this.effects=this.effects.filter(e=>e.life>0).slice(-160);
+  for(const q of this.particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*2;q.vy*=1-dt*2;}this.particles=this.particles.filter(q=>q.life>0);
+ }
+}
+globalThis.CrystalGame={World,Game,UPGRADES,METALS,BIOMES,ANIMALS,LIMITS,CHUNK,hash,random,clamp};
+})();
+</script>
+<script id="game-view">
+(() => {
+'use strict';
+const {Game,BIOMES,METALS,UPGRADES,CHUNK,hash,random,clamp}=CrystalGame;
+const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false}),TAU=Math.PI*2;
+let w=innerWidth,h=innerHeight,dpr=1,game=new Game(187294),camera={x:0,y:0},keys=new Set(),last=performance.now(),acc=0,uiTime=0,previousMode='',lastBiome=-1,noticeTime=0,settingsOpen=false,settingsReturn='menu',savedResult=null;
+const STORE='undercrystal_records_v1';
+let prefs={shake:true,particles:true},records={time:0,kills:0,level:1,wins:0};
+try{const data=JSON.parse(localStorage.getItem(STORE)||'null');if(data){for(const k of Object.keys(prefs))if(typeof data.prefs?.[k]==='boolean')prefs[k]=data.prefs[k];for(const k of Object.keys(records))if(Number.isFinite(data.records?.[k]))records[k]=Math.max(0,data.records[k]);}}catch{}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)prefs.shake=false;
+function save(){try{localStorage.setItem(STORE,JSON.stringify({prefs,records}));}catch{}}
+function clock(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');}
+function recordText(){$('record').textContent=records.time?`最佳深入 ${clock(records.time)} · 最高 Lv.${records.level} · ${records.kills} 击杀 · ${records.wins} 次通关`:'尚无探险纪录 · 每次生长，都从一枚晶屑开始';}
+function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener('resize',resize);resize();recordText();
+function toggle(id,on){$(id).classList.toggle('hidden',!on);}
+function start(){game=new Game(crypto.getRandomValues(new Uint32Array(1))[0]);game.start();camera={x:0,y:0};keys.clear();acc=0;last=performance.now();previousMode='';lastBiome=-1;savedResult=null;noticeTime=0;sync();}
+function showNotice(text){$('notice').textContent=text;$('notice').style.opacity='1';noticeTime=4.2;}
+function showSettings(from){settingsReturn=from;settingsOpen=true;keys.clear();$('shakeoption').checked=prefs.shake;$('particlesoption').checked=prefs.particles;toggle('settings',true);}
+function closeSettings(){settingsOpen=false;toggle('settings',false);prefs.shake=$('shakeoption').checked;prefs.particles=$('particlesoption').checked;save();last=performance.now();acc=0;$(settingsReturn==='menu'?'menusettings':'pausesettings').focus();}
+function choose(id){keys.clear();game.chooseUpgrade(id);sync();}
+function sync(){
+ const mode=game.mode;
+ if(mode!==previousMode){
+  for(const [id,m]of [['menu','menu'],['upgrades','upgrade'],['pause','paused'],['results','result']])toggle(id,mode===m);
+  toggle('hud',mode!=='menu');
+  if(mode==='upgrade')renderChoices();
+  if(mode==='result')renderResult();
+  if(mode==='paused')$('resume').focus();
+  previousMode=mode;
+ }
+ if(mode==='upgrade'&&$('cards').dataset.signature!==choiceSignature())renderChoices();
+ const p=game.player,b=BIOMES[game.world.chunkAt(p.x,p.y).biome];
+ $('time').textContent=clock(game.time);$('biomename').textContent=b.name;$('biomedot').style.background=b.color;$('biomedot').style.boxShadow='0 0 12px '+b.color;
+ $('shield').textContent='◆'.repeat(p.shields)+'◇'.repeat(3-p.shields);$('shield').style.color=p.shields?'#b9e9d9':'#edaa8d';$('shieldtext').textContent=p.shields?`晶体护盾 · ${p.shields} 层`:'护盾耗尽 · 小心碰撞';
+ $('kills').textContent=game.kills+' 击杀 · 兽速 ×'+game.animalSpeedFactor().toFixed(2);$('xpbar').style.width=(p.xp/p.nextXP*100)+'%';
+ $('level').textContent=`LV. ${String(p.level).padStart(2,'0')} / ${p.level<5?'晶屑':p.level<12?'晶簇':p.level<22?'辉晶':'星核'} · ${p.xp}/${p.nextXP} 碎片`;
+ const loadout=UPGRADES.slice(0,4).map(u=>game.rank(u.id)?`<div class="slot" title="${u.name} · Lv.${game.rank(u.id)}">${u.icon}<small>${game.rank(u.id)}</small></div>`:'<div class="slot empty" title="等待进化">+</div>').join('');
+ if($('loadout').innerHTML!==loadout)$('loadout').innerHTML=loadout;
+ const effects=[];for(const [id,v]of Object.entries(p.metals))if(v)effects.push(`<span style="color:${METALS[id].color}">◆ ${METALS[id].name} ${v}/3</span>`);
+ for(const [id,v]of Object.entries(p.buffs))if(v>0)effects.push(`<span style="color:${METALS[id].color}">◷ ${METALS[id].name} ${Math.ceil(v)}s</span>`);
+ $('effects').innerHTML=effects.join(' &nbsp; ');
+ toggle('bossbar',!!game.boss&&mode!=='menu'&&mode!=='result');if(game.boss)$('bosshp').style.width=Math.max(0,game.boss.hp/game.boss.maxHP*100)+'%';
+ $('phaselabel').textContent=game.endless?'无尽矿层':game.boss?'深渊已苏醒':game.time<180?'深入地心':game.time<600?'矿层躁动':'地心震颤';
+ $('objective').textContent=game.endless?'继续探索 · 挑战生存纪录':game.boss?'击败地下巨虫 · 红色区域即将爆发':'存活至 15:00 · 迎战地下巨虫';
+}
+function choiceSignature(){return game.player.level+':'+game.pendingLevels+':'+game.choices.map(u=>u.id+game.rank(u.id)).join(',');}
+function renderChoices(){
+ const cards=$('cards');cards.replaceChildren();cards.dataset.signature=choiceSignature();$('upgradedesc').textContent=`Lv.${game.player.level} · 时间已暂停${game.pendingLevels>1?' · 还有 '+game.pendingLevels+' 次进化待选择':''}。你的选择将重塑晶体。`;
+ game.choices.forEach((u,i)=>{const b=document.createElement('button');b.className='card';const rank=game.rank(u.id);b.innerHTML=`<span class="symbol">${u.icon}</span><span class="type">0${i+1} / ${u.type}</span><h3>${u.name}</h3><p>${u.desc}</p><div class="rank">${Number.isFinite(u.max)?rank?'强化至 '+(rank+1)+' / '+u.max:'获得新能力':'即时生效'}</div>`;b.onclick=()=>choose(u.id);cards.appendChild(b);});
+}
+function renderResult(){
+ const p=game.player;
+ if(savedResult!==game.time){records.time=Math.max(records.time,Math.floor(game.time));records.kills=Math.max(records.kills,game.kills);records.level=Math.max(records.level,p.level);if(game.won)records.wins++;savedResult=game.time;save();recordText();}
+ $('resulttag').textContent=game.won?'THE DEPTHS ANSWERED':'EXPEDITION ENDED';$('resulttitle').textContent=game.won?'于地心，绽放':'晶体已碎裂';$('resultcause').textContent=game.won?'你击败了地下巨虫。更深的矿层依然没有尽头。':'本局结束 · '+game.deathCause;
+ $('resultstats').innerHTML=`<div><b>${clock(game.time)}</b>生存时间</div><div><b>${p.level}</b>晶体等级</div><div><b>${game.kills}</b>击败生物</div>`;
+ const lines=UPGRADES.filter(u=>Number.isFinite(u.max)&&game.rank(u.id)).map(u=>u.name+' '+game.rank(u.id));for(const [id,v]of Object.entries(p.metals))if(v)lines.push(METALS[id].name+' '+v);$('buildsummary').textContent=lines.join(' · ');toggle('endless',game.won);
+}
+$('start').onclick=start;$('restart').onclick=start;$('pausebutton').onclick=()=>{keys.clear();game.pause();sync();};$('resume').onclick=()=>{game.resume();last=performance.now();acc=0;sync();};$('abandon').onclick=()=>{game.finish('主动结束探索');sync();};$('endless').onclick=()=>{game.continueEndless();savedResult=null;sync();};$('backmenu').onclick=()=>{game=new Game(187294);camera={x:0,y:0};previousMode='';sync();};$('menusettings').onclick=()=>showSettings('menu');$('pausesettings').onclick=()=>showSettings('pause');$('closesettings').onclick=closeSettings;
+addEventListener('keydown',e=>{
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Escape'].includes(e.code))e.preventDefault();
+ if(settingsOpen){if(e.code==='Escape')closeSettings();return;}
+ if(e.code==='Escape'&&!e.repeat){keys.clear();if(game.mode==='playing')game.pause();else if(game.mode==='paused')game.resume();sync();return;}
+ if(game.mode==='upgrade'&&['Digit1','Digit2','Digit3'].includes(e.code)&&!e.repeat){const u=game.choices[Number(e.code.slice(-1))-1];if(u)choose(u.id);return;}
+ keys.add(e.code);
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+function blur(){keys.clear();game.pause();acc=0;sync();}
+addEventListener('blur',blur);document.addEventListener('visibilitychange',()=>{if(document.hidden)blur();});
+
+// Canvas drawing: all artwork is procedural and embedded in this file.
+function circle(x,y,r,fill,stroke,line=1){ctx.beginPath();ctx.arc(x,y,Math.max(.1,r),0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}}
+function path(points,fill,stroke,line=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}}
+function line(x,y,tx,ty,color,width=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');circle(x,y,r,g);}
+function diamond(x,y,r,fill,stroke){path([[x,y-r],[x+r*.65,y],[x,y+r],[x-r*.65,y]],fill,stroke);}
+function visible(o,pad=90){return Math.abs(o.x-camera.x)<w/2+pad&&Math.abs(o.y-camera.y)<h/2+pad;}
+const tileCache=new Map();
+function makeTile(b){
+ if(tileCache.has(b))return tileCache.get(b);const tile=document.createElement('canvas');tile.width=128;tile.height=128;const c=tile.getContext('2d'),r=random(581+b*91);c.fillStyle=BIOMES[b].ground;c.fillRect(0,0,128,128);
+ for(let i=0;i<450;i++){const v=Math.floor(15+r()*38);c.fillStyle=`rgba(${v+20},${v+19},${v+9},${.1+r()*.21})`;c.fillRect(r()*128,r()*128,1+r()*2,1+r()*2);}
+ c.strokeStyle='#00000020';for(let i=0;i<11;i++){const x=r()*128,y=r()*128;c.beginPath();c.moveTo(x,y);c.lineTo(x+8+r()*19,y+5+r()*8);c.lineTo(x+15+r()*25,y-2+r()*15);c.stroke();}
+ const pattern=ctx.createPattern(tile,'repeat');tileCache.set(b,pattern);return pattern;
+}
+function drawGround(){
+ ctx.fillStyle=makeTile(0);ctx.fillRect(camera.x-w/2,camera.y-h/2,w,h);
+ // Overlapping radial pigments blend biome borders independently of chunk edges.
+ const size=240,startX=Math.floor((camera.x-w/2-400)/size)*size,startY=Math.floor((camera.y-h/2-400)/size)*size;
+ for(let y=startY;y<camera.y+h/2+400;y+=size)for(let x=startX;x<camera.x+w/2+400;x+=size){const b=game.world.biomeAt(x+120,y+120);if(!b)continue;const g=ctx.createRadialGradient(x+120,y+120,0,x+120,y+120,310);g.addColorStop(0,BIOMES[b].ground+'f0');g.addColorStop(.5,BIOMES[b].ground+'cc');g.addColorStop(1,BIOMES[b].ground+'00');ctx.fillStyle=g;ctx.fillRect(x-190,y-190,620,620);}
+ for(const c of game.chunks){const b=BIOMES[c.biome];
+  for(const d of c.decor){if(!visible(d,20))continue;
+   if(d.t<.25){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.strokeStyle=b.color+'27';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(0,-3);ctx.lineTo(11,3);ctx.lineTo(22,1);ctx.stroke();ctx.restore();}
+   else if(c.biome===3&&d.t>.55){const rr=d.r+2;glow(d.x,d.y,rr*5,'#72ddde14');ctx.fillStyle='#8bd5ce';ctx.fillRect(d.x-1,d.y,2,rr*1.5);ctx.beginPath();ctx.ellipse(d.x,d.y,rr*1.7,rr,.1,Math.PI,TAU);ctx.fillStyle=d.t>.8?'#a9b7dd99':'#6bbebc99';ctx.fill();circle(d.x,d.y-2,1,'#d4faf5');}
+   else if(c.biome===2){for(let i=0;i<3;i++){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a+i*1.6);ctx.fillStyle='#507e4740';ctx.beginPath();ctx.ellipse(0,-d.r*2,d.r*.6,d.r*2.4,0,0,TAU);ctx.fill();ctx.restore();}}
+   else{ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.fillStyle=b.color+'1c';ctx.fillRect(-d.r,-d.r*.4,d.r*2,d.r*.8);ctx.restore();}
+  }
+ }
+ // Mineral veins, embedded in soil, are decorative and have no collision.
+ for(const c of game.chunks){const r=random(hash(c.cx,c.cy,game.seed+70)),x=c.cx*CHUNK+60+r()*360,y=c.cy*CHUNK+60+r()*360;if(!visible({x,y},120))continue;const color=BIOMES[c.biome].color;ctx.save();ctx.translate(x,y);ctx.rotate(r()*TAU);for(let i=0;i<7;i++){const dx=i*8,dy=Math.sin(i*1.6)*7;line(dx,dy,dx+12,dy+4,color+'35',2);diamond(dx,dy,2+r()*3,color+'65');}ctx.restore();}
+}
+function drawObstacle(o,t){
+ if(!visible(o))return;const b=BIOMES[o.biome],r=o.r;ctx.save();ctx.translate(o.x,o.y);circle(3,7,r*1.1,'#00000050');
+ if(o.kind==='thorn'){
+  circle(0,0,r,'#203525','#88985d',1.5);for(let i=0;i<9;i++){const a=i*TAU/9+o.angle,rr=r*(.5+.3*Math.sin(i));line(Math.cos(a)*rr*.3,Math.sin(a)*rr*.3,Math.cos(a)*r,Math.sin(a)*r,'#82966a',2);path([[Math.cos(a-.15)*r*.7,Math.sin(a-.15)*r*.7],[Math.cos(a)*r,Math.sin(a)*r],[Math.cos(a+.15)*r*.7,Math.sin(a+.15)*r*.7]],'#b0b077');}
+ }else if(o.kind==='pillar'){
+  circle(0,0,r,b.rock,'#c7c1a4',1.2);circle(-2,-3,r*.77,'#8b8875','#bdb79c',1);for(let i=-2;i<=2;i++)line(i*r*.23,-r*.6,i*r*.23,r*.53,'#56564b',1.4);ctx.beginPath();ctx.ellipse(-2,-r*.1,r*.7,r*.37,0,Math.PI,TAU);ctx.strokeStyle='#d1cab2';ctx.stroke();
+ }else{
+  const pts=[];for(let i=0;i<7;i++){const a=i*TAU/7+o.angle,rad=r*(.85+.15*Math.sin(i*3.4+o.angle));pts.push([Math.cos(a)*rad,Math.sin(a)*rad]);}
+  const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,b.rock);g.addColorStop(1,'#252a27');path(pts,g,b.color+'88',1.2);
+  path([pts[0],pts[1],[-r*.1,-r*.2],pts[5]],b.color+'13');line(pts[1][0],pts[1][1],-r*.1,-r*.2,b.color+'55');line(-r*.1,-r*.2,pts[4][0],pts[4][1],'#00000065');
+  if(o.biome===1){line(-r*.5,-r*.25,r*.65,-r*.1,'#c9a56d50');line(-r*.6,r*.25,r*.55,r*.4,'#c9a56d40');}
+ }
+ // Thin amber perimeter is a consistent sign for lethal, solid terrain.
+ circle(0,0,r+3,null,Math.hypot(o.x-game.player.x,o.y-game.player.y)<r+100?'#dda17a99':'#dda17a38',.8);ctx.restore();
+}
+function drawZone(z,t){
+ if(!visible(z))return;ctx.save();ctx.translate(z.x,z.y);const r=z.r,phase=(game.time+z.phase)%(z.kind==='trap'?5:7);
+ if(z.kind==='water'){ctx.scale(1,.82);circle(0,0,r,'#173e3d','#759d7955',2);circle(-r*.08,-r*.1,r*.8,null,'#75bcb730',1);for(let i=0;i<3;i++){const y=(i-1)*r*.36;line(-r*.4+Math.sin(t+i)*3,y,r*.45,y,'#92d3c633');}}
+ else if(z.kind==='web'){
+  circle(0,0,r,'#a092aa0b');for(let i=0;i<9;i++){const a=i*TAU/9;line(0,0,Math.cos(a)*r,Math.sin(a)*r,'#d2c4d45c',.7);}for(let j=1;j<=4;j++){const pts=[];for(let i=0;i<9;i++){const a=i*TAU/9;pts.push([Math.cos(a)*r*j/4,Math.sin(a)*r*j/4]);}path(pts,null,'#d2c4d43b',.7);}
+ }else if(z.kind==='trap'){
+  const active=phase>3.8,warn=phase>2.5;circle(0,0,r,'#342e2080',active?'#f0a37b':warn?'#e9ad7690':'#a0875950',1.2);
+  for(let i=0;i<7;i++){const a=i*2.4,rr=r*.65*(i%3)/2,x=Math.cos(a)*rr,y=Math.sin(a)*rr;path([[x-5,y+4],[x,y-(active?17:4)],[x+5,y+4]],active?'#d6b58b':'#776747','#a68d6544');}
+  if(warn)circle(0,0,r*(.7+.3*Math.sin(t*9)**2),null,'#ee967d99',1);
+ }else{
+  const active=phase>5.6,warn=phase>4.3;circle(0,0,r,active?'#c5ac5b27':'#70c7c00c',active?'#f3b78a':warn?'#e1bd8b99':'#74bbbb44',1);for(let i=0;i<9;i++){const a=i*2.4+t*.1,rr=(i%3+1)*r*.22;circle(Math.cos(a)*rr,Math.sin(a)*rr,2+Math.sin(t+i),active?'#f2cb90':'#8ed8ce80');}if(warn)circle(0,0,r*(.6+.3*Math.sin(t*6)**2),null,'#edc08b65');
+ }ctx.restore();
+}
+function drawPickup(o,t){
+ if(game.consumed.has(o.id)||o.unlock>game.player.level||!visible(o,20))return;
+ const y=o.y+Math.sin(t*2+o.phase)*2;
+ if(o.metal){const m=METALS[o.metal];glow(o.x,y,28,m.color+'26');if(m.kind==='trait'){path([[o.x-9,y+5],[o.x-7,y-4],[o.x,y-10],[o.x+9,y-3],[o.x+7,y+7],[o.x-2,y+10]],m.color+'80',m.color,1.2);line(o.x,y-8,o.x-1,y+7,'#ffffffb0');}else{circle(o.x,y,8,m.color+'24',m.color+'bb');diamond(o.x,y,5,m.color);if(o.metal==='shield'){line(o.x-3,y,o.x+3,y,'#fff');line(o.x,y-3,o.x,y+3,'#fff');}}}
+ else{glow(o.x,y,13,'#b4e6a71b');diamond(o.x,y,o.r+1,'#b6d7a2','#e2f5bd90');}
+}
+function drawEnemy(e,t){
+ if(!visible(e,140)||e.hp<=0)return;
+ const r=e.r,a=Math.atan2(game.player.y-e.y,game.player.x-e.x),b=BIOMES[e.biome],col=e.flash>0?'#efffe6':e.guardian?'#efd29c':e.elite?'#bc9365':b.color;
+ if(e.state==='leapwarn'){
+  const rr=r+12;circle(e.landX,e.landY,rr,'#e3a07922','#f0b58b',1.5);circle(e.landX,e.landY,rr*clamp(e.timer/(e.guardian?1:.6),.1,1),null,'#efc39c99',1);
+  line(e.x,e.y,e.landX,e.landY,'#edb58a45');
+ }else if(e.state==='webwarn'||e.state==='sporewarn'){
+  const rr=e.state==='webwarn'?62:66;circle(e.markX,e.markY,rr,'#d9a67d15','#e9b58ba0',1.4);circle(e.markX,e.markY,rr*clamp(e.timer,.1,1),null,'#f0cda466',1);
+ }
+ if(e.state==='appear'){circle(e.x,e.y,r+24,'#d2a15a17','#edc28b90',1.5);circle(e.x,e.y,(r+24)*clamp(e.timer/1.5,.05,1),null,'#efc89599',1);}
+ if(e.state==='warn'||e.state==='webwarn'){
+  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.chargeAngle);ctx.fillStyle='#ed886023';const len=game.chargeProfile(e).distance+r;ctx.fillRect(-r,-r,len+r,r*2);line(0,0,len,0,'#edaa7a88');ctx.restore();
+ }
+ circle(e.x+2,e.y+5,r,'#00000035');
+ let lift=0;if(e.state==='leap')lift=Math.sin(clamp(1-e.timer/e.leapDuration,0,1)*Math.PI)*(e.guardian?45:22);
+ ctx.save();ctx.translate(e.x,e.y-lift);ctx.rotate(a);if(e.state==='appear')ctx.globalAlpha=.4+.2*Math.sin(t*10);
+ const oval=(x,y,rx,ry,color,stroke)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}};
+ if(e.kind==='worm'||e.kind==='centipede'){
+  const count=e.kind==='centipede'?7:4;
+  for(let i=count-1;i>=0;i--){const yy=Math.sin(t*5+e.phase-i*.8)*3,rr=r*(1-i/(count+1)*.7),xx=-i*r*.44;
+   if(e.kind==='centipede')for(const side of [-1,1]){line(xx,yy,xx-4,yy+side*(rr+6),'#c1a57999',1);line(xx-4,yy+side*(rr+6),xx-9,yy+side*(rr+7),'#c1a57988');}
+   circle(xx,yy,rr,e.kind==='centipede'?'#937052':i%2?'#74664b':'#8a7957',col+'77');
+  }circle(r*.6,-r*.3,2,'#f0c692');circle(r*.6,r*.3,2,'#f0c692');
+ }else if(e.kind==='rat'||e.kind==='mole'){
+  ctx.beginPath();ctx.moveTo(-r*.8,0);ctx.quadraticCurveTo(-r*2.2,-r*.7,-r*2.1,r*.6);ctx.strokeStyle=e.kind==='rat'?'#ac8f7f':'#85745c';ctx.lineWidth=e.kind==='rat'?2:3;ctx.stroke();
+  oval(-r*.1,0,r,r*.68,e.kind==='rat'?'#8e8271':'#746552',col);circle(r*.1,-r*.65,r*.35,'#9d8b78');circle(r*.1,r*.65,r*.35,'#9d8b78');
+  path([[r*.15,-r*.58],[r*1.3,0],[r*.15,r*.58]],e.kind==='rat'?'#aa9c89':'#8a7963',col+'99');circle(r*1.2,0,r*.13,'#d5b0a1');circle(r*.55,-r*.3,1.6,'#f4dbc0');circle(r*.55,r*.3,1.6,'#f4dbc0');
+  if(e.kind==='mole')for(const side of [-1,1])for(let i=0;i<3;i++)line(r*.3+i*3,side*r*.62,r*.5+i*3,side*r*1.05,'#d7c3a0',1.5);
+ }else if(e.kind==='frog'){
+  for(const side of [-1,1]){oval(-r*.35,side*r*.72,r*.64,r*.34,'#52794e',col);line(-r*.6,side*r*.9,r*.15,side*r*1.08,'#9cbe79',2);}
+  oval(0,0,r,r*.78,e.guardian?'#6d985b':'#69865b',col);oval(r*.45,0,r*.65,r*.65,'#89a56d',col);
+  for(const side of [-1,1]){circle(r*.7,side*r*.55,r*.24,'#b9c584');circle(r*.75,side*r*.55,r*.12,'#18271b');}
+  line(r*.9,-r*.32,r*.9,r*.32,'#3c583a',1.2);for(let i=0;i<4;i++)circle(-r*.65+(i%2)*r*.45,(Math.floor(i/2)-.5)*r*.6,r*.1,'#aac17b88');
+ }else if(e.kind==='cricket'){
+  oval(0,0,r,r*.45,'#8f9a59',col);for(const side of [-1,1]){line(-r*.4,side*r*.3,-r,side*r*1.4,'#b6c47a',2);line(-r,side*r*1.4,r*.45,side*r,'#a3b56c',1.5);line(r*.6,side*r*.3,r*1.5,side*r,'#cad79b',.8);}line(-r*.8,0,r*.4,0,'#d4e2ad');circle(r*.8,0,r*.4,'#b4b879');
+ }else if(e.kind==='bat'){
+  const wing=(.7+.25*Math.sin(t*14+e.phase))*r*2;
+  for(const side of [-1,1])path([[r*.4,side*r*.2],[r*.7,side*wing],[-r*.15,side*wing*.7],[-r*.8,side*wing*.8],[-r*.65,side*r*.3]],'#887792',col+'aa');
+  oval(0,0,r*.8,r*.4,'#79677f');path([[r*.5,-r*.4],[r*1.1,-r*.65],[r*.85,0],[r*1.1,r*.65],[r*.5,r*.4]],'#a292a9');circle(r*.8,-r*.2,1.8,'#ffceac');circle(r*.8,r*.2,1.8,'#ffceac');
+ }else if(e.kind==='firefly'){
+  glow(-r*.45,0,r*3.2,'#d2ec6c35');for(const side of [-1,1])oval(0,side*r*.6,r*.8,r*.4,'#c4e6b045','#b2d59a66');oval(0,0,r,r*.42,'#71895f');circle(-r*.65,0,r*.45,'#e0f58c');circle(r*.7,0,r*.35,'#9ab984');
+ }else if(e.kind==='snail'){
+  oval(0,0,r*1.2,r*.5,'#83927a');circle(-r*.2,-r*.08,r*.85,'#7f8072',col);ctx.beginPath();for(let i=0;i<35;i++){const aa=i*.37,rr=r*.04+i*r*.018;const x=-r*.2+Math.cos(aa)*rr,y=Math.sin(aa)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle='#c2bea080';ctx.stroke();for(const side of [-1,1]){line(r*.6,side*r*.2,r*1.2,side*r*.6,'#b8c4a5',1.2);circle(r*1.2,side*r*.6,1.6,'#e8e5b7');}
+ }else if(e.kind==='spore'){
+  glow(0,0,r*2.6,'#71c5d52d');for(let i=0;i<5;i++){const aa=i*TAU/5+t;circle(Math.cos(aa)*r*.9,Math.sin(aa)*r*.9,r*.22,'#82cecb88');}circle(0,0,r,col+'70',col);circle(r*.1,0,r*.35,'#c1fff5');
+ }else{
+  const legs=e.kind==='spider'?4:3;for(let i=0;i<legs;i++)for(const side of [-1,1]){const x=(i-(legs-1)/2)*r*.55,yy=Math.sin(t*9+i*2)*3;line(x,side*r*.4,x-r*.35,side*(r+3)+yy,col+'a0',1.5);line(x-r*.35,side*(r+3)+yy,x-r*.9,side*(r+7),col+'a0',1.2);}
+  if(e.kind==='charger'){path([[-r,-r*.7],[r*.6,-r],[r*1.25,-r*.3],[r*1.25,r*.3],[r*.6,r],[-r,r*.7]],'#999b8a',col);line(r*.7,-r*.5,r*1.6,-r*.8,'#d8ceaa',2);line(r*.7,r*.5,r*1.6,r*.8,'#d8ceaa',2);}
+  else{oval(-r*.1,0,r,r*.75,e.kind==='beetle'?'#5f6c8c':e.kind==='spider'?'#74637e':e.kind==='mantis'?'#68894e':'#ac8959',col);line(-r*.85,0,r*.5,0,'#17231990',1.5);circle(r*.6,0,r*.45,e.kind==='spider'?'#8b718c':'#998362',col);}
+  if(e.kind==='scorpion'){ctx.beginPath();ctx.moveTo(-r*.8,0);ctx.quadraticCurveTo(-r*2,-r*1.6,-r*.4,-r*1.7);ctx.strokeStyle='#c6a06a';ctx.lineWidth=r*.3;ctx.stroke();path([[-r*.65,-r*1.8],[-r*.05,-r*1.8],[-r*.2,-r*1.45]],'#ebd099');for(const side of [-1,1]){line(r*.5,side*r*.6,r*1.1,side*r*1.1,'#c1a072',2);circle(r*1.2,side*r*1.1,r*.3,'#be9b67',col);}}
+  if(e.kind==='mantis')for(const side of [-1,1])line(r*.7,side*r*.5,r*1.55,side*r*.95,'#beca8b',2);
+  circle(r*.8,-r*.25,Math.max(1.7,r*.09),'#f4d8ad');circle(r*.8,r*.25,Math.max(1.7,r*.09),'#f4d8ad');
+ }
+ if(e.poison>0)circle(0,0,r+3,null,'#a3cf6e88',1);if(e.elite||e.guardian){circle(0,0,r+5,null,e.guardian?'#edd3a0aa':'#e1b67b90',1);diamond(0,-r-12,e.guardian?6:4,'#e1b67b');}ctx.restore();
+ if(e.guardian){
+  const bw=92,by=e.y-r-22;ctx.fillStyle='#131910e6';ctx.fillRect(e.x-bw/2-1,by-1,bw+2,6);ctx.fillStyle='#e2bc81';ctx.fillRect(e.x-bw/2,by,bw*Math.max(0,e.hp/e.maxHP),4);ctx.font='11px Segoe UI, Microsoft YaHei';ctx.textAlign='center';ctx.fillStyle='#f0d6ab';ctx.fillText(e.name+(e.state==='appear'?' · 苏醒中':''),e.x,by-7);
+ }else if(e.hp<e.maxHP){ctx.fillStyle='#101512';ctx.fillRect(e.x-r,e.y-r-11,r*2,2);ctx.fillStyle=col;ctx.fillRect(e.x-r,e.y-r-11,r*2*Math.max(0,e.hp/e.maxHP),2);}
+}
+function crystal(x,y,size,t,level=game.player.level){
+ ctx.save();ctx.translate(x,y);glow(0,0,size*4.2,'#a2efa828');const spokes=Math.min(10,4+Math.floor(level/3));
+ for(let i=0;i<spokes;i++){const a=i*TAU/spokes+Math.sin(i*13)*.22+t*.09,len=size*(1.25+.6*Math.sin(i*6+2)),wid=size*.24;ctx.save();ctx.rotate(a);const g=ctx.createLinearGradient(0,0,len,0);g.addColorStop(0,'#daffe7');g.addColorStop(.35,'#94ddbd');g.addColorStop(1,'#70b4a055');path([[0,-wid],[len*.65,-wid*.65],[len,0],[len*.65,wid*.65],[0,wid]],g,'#d3fff194',.6);line(0,0,len,0,'#efffe49c',.6);ctx.restore();}
+ ctx.rotate(Math.sin(t*.4)*.1);const r=size*.76,g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#f1ffde');g.addColorStop(.4,'#9ee6bd');g.addColorStop(1,'#4a9587');path([[0,-r*1.5],[r,-r*.4],[r*.8,r*.8],[0,r*1.2],[-r*.8,r*.8],[-r,-r*.4]],g,'#e0ffe5',.8);path([[0,-r*1.5],[0,r*1.2],[-r*.8,r*.8],[-r,-r*.4]],'#d0ffe638');line(0,-r*1.4,r*.8,r*.8,'#efffe8aa',.7);circle(0,0,size*.15,'#f4ffe3');ctx.restore();
+}
+function drawPlayer(t){
+ const p=game.player;if(game.mode==='result'&&!game.won){glow(p.x,p.y,70,'#b9e2a321');return;}
+ const ro=game.rank('orbit'),range=game.range();if(ro)for(let i=0;i<ro+1;i++){const a=game.time*2.5+i*TAU/(ro+1),x=p.x+Math.cos(a)*66*range,y=p.y+Math.sin(a)*66*range;ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI/2);diamond(0,0,14,'#d6f5bf','#f1ffe7');ctx.restore();}
+ if(p.buffs.magnet>0){circle(p.x,p.y,game.player.r+38+Math.sin(t*2)*3,null,'#8ed7e034',1);}
+ if(p.invuln>0){circle(p.x,p.y,24+Math.sin(t*10)*2,null,'#edffdb99',1);}
+ ctx.globalAlpha=p.invuln>0?.65+Math.sin(t*16)*.25:1;crystal(p.x,p.y,17,t);ctx.globalAlpha=1;
+ if(p.shields>0){const r=29;circle(p.x,p.y,r,null,'#c7e7da28',.7);for(let i=0;i<p.shields;i++){ctx.beginPath();ctx.arc(p.x,p.y,r+3,game.time*.4+i*TAU/p.shields,game.time*.4+i*TAU/p.shields+.7);ctx.strokeStyle='#c1f0cfbb';ctx.lineWidth=2;ctx.stroke();}}
+ else{ctx.beginPath();ctx.arc(p.x,p.y,27,-Math.PI*.12,Math.PI*.12);ctx.strokeStyle='#ed967b99';ctx.lineWidth=1.5;ctx.stroke();}
+ for(const [id,v]of Object.entries(p.metals))if(v){const a=t*.7+['conduct','pierce','toxin'].indexOf(id)*TAU/3;diamond(p.x+Math.cos(a)*23,p.y+Math.sin(a)*23,3+v,METALS[id].color);}
+}
+function drawBoss(t){
+ const b=game.boss;if(!b||b.hp<=0)return;
+ if(b.state==='emerge'){circle(b.x,b.y,72,'#e5906126','#e9a375b0',1.5);circle(b.x,b.y,72*Math.max(.1,b.timer/2.8),null,'#edbf9480',2);for(let i=0;i<8;i++){const a=i*TAU/8;line(b.x+Math.cos(a)*52,b.y+Math.sin(a)*52,b.x+Math.cos(a)*86,b.y+Math.sin(a)*86,'#f0b48b88');}return;}
+ if(b.state==='burrow')return;
+ if(b.state==='warn'){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);ctx.fillStyle='#f18e6133';const len=game.chargeProfile(b).distance+b.r;ctx.fillRect(-b.r,-b.r,len+b.r,b.r*2);line(0,0,len,0,'#ffc49a99',2);ctx.restore();}
+ const trail=b.trail;for(let i=trail.length-1;i>=0;i-=4){const q=trail[i],r=34*(1-i/65);circle(q.x+3,q.y+6,r,'#00000050');circle(q.x,q.y,r,b.flash?'#ddc8ab':'#796d53','#c2a678',2);circle(q.x-3,q.y-4,r*.73,'#978464','#c4ad7c60');}
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.state==='charge'||b.state==='warn'?b.angle:Math.atan2(game.player.y-b.y,game.player.x-b.x));circle(0,0,b.r,b.flash?'#ebdabd':'#9d8a63','#e4c18d',2);path([[20,-28],[53,-20],[32,-4]],'#d8c399','#eddbb0');path([[20,28],[53,20],[32,4]],'#d8c399','#eddbb0');circle(15,-15,5,'#fae0af');circle(15,15,5,'#fae0af');circle(15,-15,2,'#3d3021');circle(15,15,2,'#3d3021');ctx.restore();
+}
+function drawEffects(t){
+ for(const e of game.effects){const a=clamp(e.life/e.max,0,1);ctx.globalAlpha=a;
+  if(e.kind==='arc'){const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy)||1;ctx.beginPath();ctx.moveTo(e.x,e.y);for(let i=1;i<6;i++){const s=i%2?8:-8;ctx.lineTo(e.x+dx*i/6-dy/l*s,e.y+dy*i/6+dx/l*s);}ctx.lineTo(e.tx,e.ty);ctx.strokeStyle='#d1d1ff';ctx.lineWidth=2;ctx.stroke();}
+  else if(e.kind==='pulse'){circle(e.x,e.y,e.r*(1-a),null,'#d8f0b0',2);circle(e.x,e.y,e.r*(1-a)*.8,null,'#bfe5a55a',1);}
+  else if(e.kind==='landing'){circle(e.x,e.y,e.r*(1-a),null,'#d7d0a0',2);}
+  else if(e.kind==='webpatch'){circle(e.x,e.y,e.r,'#d9cad00c','#d5bfd650');for(let i=0;i<8;i++){const aa=i*TAU/8;line(e.x,e.y,e.x+Math.cos(aa)*e.r,e.y+Math.sin(aa)*e.r,'#e4cde070',.8);}for(let i=1;i<=3;i++)circle(e.x,e.y,e.r*i/3,null,'#decce044',.7);}
+  else if(e.kind==='sporecloud'){circle(e.x,e.y,e.r,'#b1cf6430','#dfbf88');for(let i=0;i<12;i++){const aa=i*2.4+t*.4,rr=e.r*(i%4+1)/5;circle(e.x+Math.cos(aa)*rr,e.y+Math.sin(aa)*rr,2,'#dce5a299');}}
+  else if(e.kind==='fissure'){circle(e.x,e.y,e.r,'#d8844220','#e4a27d88');for(let i=0;i<6;i++){const aa=i*2.4;line(e.x,e.y,e.x+Math.cos(aa)*e.r,e.y+Math.sin(aa)*e.r,'#ffb07f88',2);}}
+ }ctx.globalAlpha=1;
+ for(const q of game.projectiles){line(q.x-q.vx*.025,q.y-q.vy*.025,q.x,q.y,'#c7edb06b',2);diamond(q.x,q.y,5,'#e6f6c7');}
+ const stride=prefs.particles?1:3;for(let i=0;i<game.particles.length;i+=stride){const q=game.particles[i];ctx.globalAlpha=Math.min(1,q.life*2);ctx.fillStyle=q.color;ctx.fillRect(q.x,q.y,q.r,q.r);}ctx.globalAlpha=1;
+}
+function minimap(){
+ if(game.mode==='menu')return;const sz=112,x=w-34-sz,y=h-250,p=game.player;ctx.save();ctx.fillStyle='#0e1812c9';ctx.fillRect(x-1,y-1,sz+2,sz+2);ctx.strokeStyle='#a5bd8c33';ctx.strokeRect(x-1,y-1,sz+2,sz+2);
+ const cell=8,scale=1.9;for(let j=0;j<14;j++)for(let i=0;i<14;i++){const b=game.world.biomeAt(p.x+(i-7)*CHUNK/scale,p.y+(j-7)*CHUNK/scale);ctx.fillStyle=BIOMES[b].color+'52';ctx.fillRect(x+i*cell,y+j*cell,cell,cell);}
+ line(x+sz/2-5,y+sz/2,x+sz/2+5,y+sz/2,'#e4f4cb');line(x+sz/2,y+sz/2-5,x+sz/2,y+sz/2+5,'#e4f4cb');circle(x+sz/2,y+sz/2,2,'#efffd8');ctx.font='8px Segoe UI, Microsoft YaHei';ctx.fillStyle='#a5b799';ctx.textAlign='right';ctx.fillText('矿层回响 / N ↑',x+sz,y-8);ctx.fillText(`${Math.round(p.x)} : ${Math.round(p.y)}`,x+sz,y+sz+15);ctx.restore();
+}
+function render(t){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.save();
+ const shake=prefs.shake&&game.mode==='playing'?(game.hitFlash||0)*6:0;
+ ctx.translate(w/2-camera.x+Math.sin(t*79)*shake,h/2-camera.y+Math.cos(t*67)*shake);drawGround();
+ for(const z of game.zones)drawZone(z,t);for(const p of game.pickups)drawPickup(p,t);for(const p of game.drops)drawPickup(p,t);for(const o of game.obstacles)drawObstacle(o,t);
+ for(const e of game.enemies)drawEnemy(e,t);drawBoss(t);drawPlayer(t);drawEffects(t);ctx.restore();
+ const vignette=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.68);vignette.addColorStop(0,'#05100800');vignette.addColorStop(.7,'#05100835');vignette.addColorStop(1,'#020905dc');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+ minimap();
+ if(game.mode==='menu'){
+  const x=w/2+300,y=h/2-24;glow(x,y,210,'#6fbc7c11');crystal(x,y,65,t,18);ctx.strokeStyle='#b8f2b11a';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+100,110,21,0,0,TAU);ctx.stroke();
+ }
+}
+function frame(now){
+ const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+ if(game.mode==='playing'&&!settingsOpen){acc+=elapsed;let steps=0;while(acc>=1/60&&steps<6&&game.mode==='playing'){game.step(1/60,{x:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),y:(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0)});acc-=1/60;steps++;}}
+ else acc=0;
+ const blend=1-Math.exp(-elapsed*10);camera.x+=(game.player.x-camera.x)*blend;camera.y+=(game.player.y-camera.y)*blend;
+ if(game.events.length)showNotice(game.events.splice(0).at(-1));
+ if(game.mode==='playing'&&noticeTime>0){noticeTime-=elapsed;if(noticeTime<=0)$('notice').style.opacity='0';}
+ uiTime+=elapsed;if(uiTime>.1||game.mode!==previousMode){sync();uiTime=0;const b=game.world.chunkAt(game.player.x,game.player.y).biome;if(lastBiome!==b&&game.mode==='playing'){if(lastBiome>=0)showNotice(BIOMES[b].name+' · '+BIOMES[b].sub);lastBiome=b;}}
+ render(game.mode==='menu'?now/1000:game.time);requestAnimationFrame(frame);
+}
+// A read-only access point is useful for inspection without adding gameplay controls.
+globalThis.Undercrystal={get game(){return game;},get records(){return {...records};},get preferences(){return {...prefs};}};
+sync();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
